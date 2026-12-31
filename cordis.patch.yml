@@ -1,0 +1,4 @@
+- insert:
+    - id: start-up
+      name: dsh-start-up
+      config: {}

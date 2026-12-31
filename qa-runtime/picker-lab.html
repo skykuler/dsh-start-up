@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start-Up · 可选更新界面验收</title>
+  <style>html,body{margin:0;min-height:100%;background:#08111b} #app{min-height:100vh}</style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="./node_modules/react/umd/react.development.js"></script>
+  <script src="./node_modules/react-dom/umd/react-dom.development.js"></script>
+  <script>
+    // Offline visual/behavior harness only. No real plugin manager, official
+    // updater, host route, profile, or network endpoint is called here.
+    window.__previewMode = true
+    window.__apiCalls = []
+    window.__mock = { snap: null, handler: null, updater: null }
+    window.__ModuleLoader__ = { load(definition) { window.__definition = definition } }
+    window.fetch = async (url, options = {}) => {
+      const request = { url: String(url), method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null }
+      window.__apiCalls.push(request)
+      const reply = (status, data) => ({ ok: status >= 200 && status < 300, status, json: async () => data })
+      if (window.__mock.handler) {
+        const handled = await window.__mock.handler(request)
+        if (handled) return reply(handled.status || 200, handled.body === undefined ? { ok: true } : handled.body)
+      }
+      if (request.url.endsWith('/status')) return reply(200, window.__mock.pollSnap || window.__mock.snap)
+      return reply(200, { ok: true })
+    }
+  </script>
+  <script src="../package/client.js"></script>
+  <script>
+    const plugin = window.__definition.factory(name => name === 'react' ? React : null)
+    let Gate = null
+    plugin.apply({
+      get() { return null },
+      slots: {
+        inject(name, callback) { return callback() },
+        register(meta, component) { if (meta.name === 'shell.overlay') Gate = component; return () => {} },
+      },
+    })
+    if (!Gate) throw new Error('shell.overlay was not registered')
+    window.__mountGate = () => ReactDOM.createRoot(document.getElementById('app')).render(React.createElement(Gate))
+  </script>
+</body>
+</html>

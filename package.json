@@ -1,0 +1,65 @@
+{
+  "name": "dsh-start-up",
+  "version": "0.2.9",
+  "type": "module",
+  "description": "DSH Desktop start-up gate: configurable entry timing, live stage timings, and review-first maintenance checks.",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "tasks.js",
+    "settings.js",
+    "timing.js",
+    "version.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "author": {
+    "name": "skykuler",
+    "email": "120782640+skykuler@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/skykuler/dsh-start-up#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skykuler/dsh-start-up.git"
+  },
+  "bugs": {
+    "url": "https://github.com/skykuler/dsh-start-up/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh-desktop",
+    "startup",
+    "boot-gate",
+    "startup-timing",
+    "plugin-manager",
+    "productivity"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    },
+    "engines": {
+      "dsh": ">=0.4.0-rc.1"
+    }
+  }
+}

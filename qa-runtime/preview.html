@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start-Up · 界面验收预览</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; }
+    body { background: #fff; }
+    html[data-theme="dark"] body { background: #18191c; }
+    #app { max-width: 1000px; margin: 0 auto; padding: 28px 32px 48px; box-sizing: border-box; }
+    html[data-theme="dark"] {
+      --dsw-alias-label-primary: #e8eaed;
+      --dsw-alias-label-secondary: #9aa4b6;
+      --dsw-alias-bg-layer-1: #202226;
+      --dsw-alias-bg-layer-2: #22252a;
+      --dsw-alias-bg-layer-3: #2a2e35;
+      --dsw-alias-border-l1: rgba(180, 190, 205, .18);
+      --dsw-alias-border-l2: rgba(180, 190, 205, .34);
+      --dsw-alias-border-l3: rgba(180, 190, 205, .5);
+      --dsw-alias-state-success-primary: #58c99d;
+      --dsw-alias-state-warn-primary: #d4a54e;
+      --dsw-alias-state-error-primary: #ed8585;
+    }
+    html:not([data-theme="dark"]) {
+      --dsw-alias-label-primary: #20242c;
+      --dsw-alias-label-secondary: #687386;
+      --dsw-alias-bg-layer-1: #f7f8fa;
+      --dsw-alias-bg-layer-2: #f8f9fb;
+      --dsw-alias-bg-layer-3: #eff1f5;
+      --dsw-alias-border-l1: rgba(43, 56, 78, .15);
+      --dsw-alias-border-l2: rgba(43, 56, 78, .28);
+      --dsw-alias-border-l3: rgba(43, 56, 78, .48);
+      --dsw-alias-state-success-primary: #258660;
+      --dsw-alias-state-warn-primary: #a36a15;
+      --dsw-alias-state-error-primary: #c84242;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="./node_modules/react/umd/react.development.js"></script>
+  <script src="./node_modules/react-dom/umd/react-dom.development.js"></script>
+  <script>
+    // This is a visual/behavior harness, not an in-app verification channel.
+    // It executes the exact installed client module with synthetic API replies.
+    window.__previewMode = true;
+    window.__apiCalls = [];
+    window.__ModuleLoader__ = { load(definition) { window.__definition = definition; } };
+  </script>
+  <script src="../package/client.js"></script>
+  <script>
+    const mode = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = mode;
+    const finite = n => n;
+    const startedAtMs = Date.parse('2026-12-29T06:04:14.000Z');
+    const pluginsReadyAtMs = startedAtMs + 14100;
+    const readyAtMs = startedAtMs + 16800;
+    const settings = { modules: { purge: true, plugins: true, dsh: true }, schedule: { mode: 'daily', weekday: 1 }, entryMode: 'wait-all' };
+    const defaults = JSON.parse(JSON.stringify(settings));
+    const timing = {
+      schema: 1, runId: 'preview-only', mode: 'wait-all',
+      startedAtMs, startedAt: new Date(startedAtMs).toISOString(),
+      gateShownAtMs: startedAtMs + 4300,
+      pluginsReadyAtMs,
+      foregroundReadyAtMs: readyAtMs,
+      foregroundReadyAt: new Date(readyAtMs).toISOString(),
+      hmrTakeover: false,
+      durations: { coreMs: 4300, pluginsMs: 9800, checksMs: 2700, totalMs: 16800 },
+    };
+    const history = [{
+      schema: 1, runId: 'preview-only', mode: 'wait-all', outcome: 'ok', checkReason: 'automatic',
+      startedAt: timing.startedAt, recordedAt: timing.foregroundReadyAt,
+      totalMs: 16800, coreMs: 4300, pluginsMs: 9800, checksMs: 2700, checksIncluded: true,
+      pluginCounts: { total: 27, active: 27, waiting: 0, failed: 0 },
+    }];
+    const status = {
+      ok: true, running: false, phase: 'complete', mode: 'wait-all', reason: 'automatic',
+      startedAt: '2026-12-29T06:04:24.000Z', finishedAt: '2026-12-29T06:04:30.000Z',
+      tasks: [
+        { id: 'purge', title: '应用 Purge 全部补丁', status: 'done', detail: '已核对当前补丁状态，没有待应用的更改。' },
+        { id: 'plugins', title: '升级全部可更新插件', status: 'latest', detail: '已检查 27 个已安装插件，当前均为最新版本。' },
+        { id: 'dsh', title: '检查并更新 DSH', status: 'done', detail: '已核对官方更新通道，未发现新的稳定版。' },
+      ],
+    };
+    const previewParams = new URLSearchParams(location.search);
+    if (previewParams.get('failure') === '1') {
+      status.ok = false;
+      status.reason = 'manual';
+      status.lastFailure = {
+        id: 'preview-failure', reason: 'manual', detectedAt: '2026-12-30T01:49:25.000Z', acknowledgedAt: null,
+        items: [{ id: 'purge', title: '应用 Purge 全部补丁', status: 'failed',
+          detail: 'PURGE 未确认完成：ERROR: 已找到 C:\\Users\\demo\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe。官方宿主在 app.asar 里，请在对应客户端点「应用」，按换包状态提示手动退出和重开。' }],
+      };
+      if (previewParams.get('acknowledged') === '1') {
+        status.lastFailure.acknowledgedAt = '2026-12-30T01:50:00.000Z';
+      }
+      status.tasks[0] = { id: 'purge', title: '应用 Purge 全部补丁', status: 'failed', failedCount: 1, detail: status.lastFailure.items[0].detail };
+    }
+    let current = settings;
+    let settingsRevision = 'rev-preview-1';
+    let revisionCounter = 1;
+    let conflictsRemaining = previewParams.get('conflict') === '1' ? 1 : 0;
+    window.__apiMeta = { notModified: 0, conflicts: 0 };
+    let reply = () => ({ ok: true, settings: current, settingsRevision, defaults, weekdays: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'], modules: ['purge', 'plugins', 'dsh'], entryModes: ['wait-all', 'background'], timing, history, schedule: { reason: '按“每次启动检查”策略：今天尚未完成自动检查，本次启动将自动运行已开启的模块。' }, status });
+    window.fetch = async (url, options = {}) => {
+      window.__apiCalls.push({ url: String(url), method: options.method || 'GET', body: options.body || null, etag: options.headers && options.headers['If-None-Match'] || null });
+      if (String(url).endsWith('/settings') && options.method === 'POST') {
+        const previous = current.entryMode;
+        const submitted = JSON.parse(options.body);
+        const expectedRevision = submitted.expectedRevision;
+        delete submitted.expectedRevision;
+        if (conflictsRemaining > 0) {
+          conflictsRemaining--; window.__apiMeta.conflicts++;
+          current = { modules: { purge: true, plugins: true, dsh: true }, schedule: { mode: 'daily', weekday: 1 }, entryMode: 'wait-all' };
+          settingsRevision = 'rev-preview-other-window';
+          return { ok: false, status: 409, headers: new Headers({ 'content-type': 'application/json' }), json: async () => ({ ok: false, error: '设置已在其他窗口更新', settingsRevision, settings: current }) };
+        }
+        if (expectedRevision !== settingsRevision) {
+          window.__apiMeta.conflicts++;
+          return { ok: false, status: 409, headers: new Headers({ 'content-type': 'application/json' }), json: async () => ({ ok: false, error: '设置已在其他窗口更新', settingsRevision, settings: current }) };
+        }
+        const next = submitted;
+        current = next;
+        settingsRevision = `rev-preview-${++revisionCounter}`;
+        const payload = reply();
+        payload.note = previous !== next.entryMode ? '已保存。进入时机从下一次冷启动生效，本次启动继续使用原有模式；其余改动按各自的检查时机生效。' : '已保存。定时计划与模块开关在下一次自动或手动检查时生效，不影响正在运行的一轮。';
+        return { ok: true, status: 200, headers: new Headers({ 'content-type': 'application/json' }), json: async () => payload };
+      }
+      if (String(url).endsWith('/check')) return { ok: true, status: 200, headers: new Headers(), json: async () => ({ ok: true, status: { ...status, running: true } }) };
+      if (String(url).endsWith('/settings') && options.headers && options.headers['If-None-Match'] === `"${settingsRevision}"`) {
+        window.__apiMeta.notModified++;
+        return { ok: false, status: 304, headers: new Headers({ etag: `"${settingsRevision}"` }), json: async () => { throw new Error('304 has no body') } };
+      }
+      return { ok: true, status: 200, headers: new Headers({ etag: `"${settingsRevision}"`, 'content-type': 'application/json' }), json: async () => reply() };
+    };
+    const plugin = window.__definition.factory(name => name === 'react' ? React : null);
+    let Page = null;
+    plugin.apply({
+      slots: {
+        inject(name, callback) { return callback(); },
+        register(meta, component) { if (meta.name === 'settings.section') Page = component; return () => {}; },
+      },
+    });
+    if (!Page) throw new Error('settings.section was not registered');
+    window.__previewPage = Page;
+    ReactDOM.createRoot(document.getElementById('app')).render(React.createElement(Page));
+  </script>
+</body>
+</html>

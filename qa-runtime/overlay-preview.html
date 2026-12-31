@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start-Up · 启动遮罩隔离预览</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; }
+    html {
+      --dsw-specific-sidebar-fill: #ffffff;
+      --dsw-alias-label-primary: #0f1115;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="./node_modules/react/umd/react.development.js"></script>
+  <script src="./node_modules/react-dom/umd/react-dom.development.js"></script>
+  <script>
+    // Isolated preview only: simulates DSH's light-theme inline tokens and the
+    // official preload's computed-colour probe. It does not change a native window.
+    document.body.style.setProperty('--dsw-specific-sidebar-fill', '#ffffff');
+    document.body.style.setProperty('--dsw-alias-label-primary', '#0f1115');
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;pointer-events:none;background:var(--dsw-specific-sidebar-fill);color:var(--dsw-alias-label-primary)';
+    document.body.appendChild(probe);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const rgba = value => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = '#000';
+      context.fillStyle = value;
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data);
+    };
+    window.__nativeAppearanceCalls = [];
+    window.__readOverlayPalette = () => {
+      const style = getComputedStyle(probe);
+      return {
+        fill: rgba(style.backgroundColor),
+        symbol: rgba(style.color),
+        inlineFill: document.body.style.getPropertyValue('--dsw-specific-sidebar-fill'),
+        inlineSymbol: document.body.style.getPropertyValue('--dsw-alias-label-primary'),
+      };
+    };
+    new MutationObserver(() => {
+      window.__nativeAppearanceCalls.push(window.__readOverlayPalette());
+    }).observe(document.body, { attributes: true, attributeFilter: ['style', 'data-ds-dark-theme'] });
+  </script>
+  <script>
+    window.__ModuleLoader__ = { load(definition) { window.__definition = definition; } };
+  </script>
+  <script src="../package/client.js"></script>
+  <script>
+    const startedAtMs = Date.parse('2026-12-29T07:23:07.993Z');
+    const readyAtMs = startedAtMs + 15875;
+    const status = {
+      runId: 'overlay-preview-only', ok: true, phase: 'complete', percent: 100,
+      startedAt: new Date(startedAtMs).toISOString(), entryMode: 'wait-all',
+      pluginPhase: 'done', maintenancePhase: 'complete', maintenanceRunning: false,
+      timing: {
+        mode: 'wait-all', startedAtMs, foregroundReadyAtMs: readyAtMs,
+        durations: { coreMs: 12143, pluginsMs: 3730, checksMs: 2, totalMs: 15875 },
+      },
+      counts: { total: 257, active: 257, loading: 0, pending: 0, waiting: 0, failed: 0, settled: 257 },
+      plugins: [
+        { id: 'dsh-start-up', name: 'dsh-start-up', status: 'active' },
+        { id: 'dsh-purge', name: 'dsh-purge-community', status: 'active' },
+        { id: 'dsh-thinking-levels', name: 'dsh-thinking-levels', status: 'active' },
+      ],
+      tasks: [
+        { id: 'purge', title: '应用 Purge 全部补丁', status: 'done', detail: '已核对当前补丁状态，没有待应用的更改。' },
+        { id: 'plugins', title: '升级全部可更新插件', status: 'latest', detail: '已检查安装插件，当前均为最新版本。' },
+        { id: 'dsh', title: '检查并更新 DSH', status: 'done', detail: '已核对官方更新通道，未发现新的稳定版。' },
+      ],
+    };
+    if (new URLSearchParams(location.search).get('attention') === '1') {
+      status.ok = false;
+      status.phase = 'ready';
+      status.lastFailure = {
+        id: 'preview-failure', reason: 'manual', detectedAt: '2026-12-30T01:49:25.000Z', acknowledgedAt: null,
+        items: [{ id: 'purge', title: '应用 Purge 全部补丁', status: 'failed',
+          detail: 'PURGE 未确认完成：ERROR: 已找到 C:\\Users\\demo\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe。官方宿主在 app.asar 里，请在对应客户端点「应用」，按换包状态提示手动退出和重开。' }],
+      };
+      status.attention = status.lastFailure;
+      status.tasks[0] = { id: 'purge', title: '应用 Purge 全部补丁', status: 'failed', detail: status.lastFailure.items[0].detail };
+    }
+    window.__overlayCalls = [];
+    window.fetch = async (url, options = {}) => {
+      window.__overlayCalls.push({ url: String(url), method: options.method || 'GET' });
+      return { ok: true, status: 200, json: async () => status };
+    };
+    const plugin = window.__definition.factory(name => name === 'react' ? React : null);
+    let Gate = null;
+    plugin.apply({
+      slots: {
+        inject(name, callback) { return callback(); },
+        register(meta, component) { if (meta.name === 'shell.overlay') Gate = component; return () => {}; },
+      },
+    });
+    if (!Gate) throw new Error('shell.overlay was not registered');
+    window.__overlayGate = Gate;
+    ReactDOM.createRoot(document.getElementById('app')).render(React.createElement(Gate));
+  </script>
+</body>
+</html>
