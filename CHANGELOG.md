@@ -2,7 +2,7 @@
 
 ## 0.2.9 — first public release candidate
 
-准备公开发布的版本。相对 0.2.8 无启动语义、更新安全模型或设置格式的变化；变更集中在发布合规与文档-代码一致性。公开身份信息已按维护者既有发布惯例填写（仓库 skykuler/dsh-start-up、作者 skykuler、联系 GitHub noreply 邮箱、MIT 许可证）。
+准备公开发布的版本。相对 0.2.8 无启动语义、更新安全模型或设置格式的变化；变更集中在发布合规与文档-代码一致性。公开身份信息已按维护者既有发布惯例填写（仓库 skykuler/dsh-start-up、npm 发布者 skykuler2（GitHub 作者 skykuler）、联系 GitHub noreply 邮箱、MIT 许可证）。
 
 ### Changed
 

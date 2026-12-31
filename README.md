@@ -39,7 +39,7 @@
 
 ## 安装
 
-**从插件市场：** 在 DSH Desktop 的插件市场/内置插件管理器中搜索 `dsh-start-up`，选择发布者 `skykuler` 的包安装。若目录仍有传播延迟，可直接用内置插件管理器按 npm 包名 `dsh-start-up` 安装。
+**从插件市场：** 在 DSH Desktop 的插件市场/内置插件管理器中搜索 `dsh-start-up`，选择发布者 `skykuler2` 的包安装。若目录仍有传播延迟，可直接用内置插件管理器按 npm 包名 `dsh-start-up` 安装。
 
 **环境：** DSH Desktop；包声明 `dsh >= 0.4.0-rc.1`、Node.js ≥ 20。当前版本在 **Windows + DSH Desktop 0.4.1-alpha.1** 上完成实机验收；其它桌面平台尚未逐一验证，欢迎反馈。两项前置说明：
 
